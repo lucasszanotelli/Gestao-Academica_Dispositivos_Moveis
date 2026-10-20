@@ -1,0 +1,22 @@
+import '../../../core/errors/app_exception.dart';
+
+enum TemaApp { automatico, claro, escuro }
+
+class Configuracao {
+  Configuracao({
+    String nomeUsuario = '',
+    this.tema = TemaApp.automatico,
+    this.notificacoesAtivas = false,
+    this.antecedenciaLembrete = 24,
+  }) : nomeUsuario = nomeUsuario.trim() {
+    if (![1, 24, 72].contains(antecedenciaLembrete)) {
+      throw const ValidationException('Escolha 1 hora, 1 dia ou 3 dias.');
+    }
+  }
+
+  final String nomeUsuario;
+  final TemaApp tema;
+  final bool notificacoesAtivas;
+  // Horas; não confundir com minutos ao integrar notificações na Fase 4.
+  final int antecedenciaLembrete;
+}
