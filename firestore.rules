@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt', 'birthDate'])
+        && (request.resource.data.displayName == null || request.resource.data.displayName is string)
+        && (request.resource.data.email == null || request.resource.data.email is string)
+        && (request.resource.data.photoURL == null || request.resource.data.photoURL is string)
+        && (!('birthDate' in request.resource.data) || request.resource.data.birthDate is string)
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

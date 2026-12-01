@@ -65,7 +65,7 @@ void main() {
     expect(settings.notificacoesAtivas, isFalse);
     final db = await database.database;
     expect((await db.rawQuery('PRAGMA foreign_keys')).first.values.single, 1);
-    expect((await db.rawQuery('PRAGMA user_version')).first.values.single, 1);
+    expect((await db.rawQuery('PRAGMA user_version')).first.values.single, 2);
   });
 
   test('aberturas concorrentes compartilham a conexão', () async {

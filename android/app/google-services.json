@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "925303157902",
+    "project_id": "gestao-academica-3b26d",
+    "storage_bucket": "gestao-academica-3b26d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925303157902:android:5b84f3f5554474535605df",
+        "android_client_info": {
+          "package_name": "com.example.untitled1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "925303157902-6ahausgk70o1d989uj87cs0bopp6lqq3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.untitled1",
+            "certificate_hash": "af221f583e0b592cb9e2f95f49c59834a463744f"
+          }
+        },
+        {
+          "client_id": "925303157902-jqld4duirc594hh44fbqglbg4qqr47r2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALTCQMfg3icMwKvQyO2i5y-wr8XN7Zh-M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "925303157902-jqld4duirc594hh44fbqglbg4qqr47r2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

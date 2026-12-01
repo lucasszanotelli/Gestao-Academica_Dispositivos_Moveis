@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-const databaseVersion = 1;
+const databaseVersion = 2;
 
 Future<void> createSchema(Database db, int version) async {
   final batch = db.batch();
@@ -56,9 +56,22 @@ const _statements = [
   '''CREATE TABLE configuracoes (
     id INTEGER PRIMARY KEY CHECK(id = 1),
     nome_usuario TEXT NOT NULL DEFAULT '',
+    data_nascimento TEXT,
+    instituicao TEXT NOT NULL DEFAULT '',
     tema TEXT NOT NULL DEFAULT 'automatico' CHECK(tema IN ('automatico','claro','escuro')),
     notificacoes_ativas INTEGER NOT NULL DEFAULT 0 CHECK(notificacoes_ativas IN (0,1)),
     antecedencia_lembrete INTEGER NOT NULL DEFAULT 24 CHECK(antecedencia_lembrete IN (1,24,72))
   )''',
   'INSERT INTO configuracoes(id) VALUES(1)',
 ];
+
+Future<void> upgradeSchema(Database db, int oldVersion, int newVersion) async {
+  if (oldVersion < 2) {
+    await db.execute(
+      'ALTER TABLE configuracoes ADD COLUMN data_nascimento TEXT',
+    );
+    await db.execute(
+      "ALTER TABLE configuracoes ADD COLUMN instituicao TEXT NOT NULL DEFAULT ''",
+    );
+  }
+}

@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:gestao_academica/features/auth/data/auth_controller.dart';
+
+import 'support/auth_fakes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gestao_academica/app/app.dart';
 import 'package:gestao_academica/app/providers.dart';
 import 'package:gestao_academica/core/errors/app_exception.dart';
@@ -19,6 +24,7 @@ Future<void> mountApp(WidgetTester tester) async {
     ProviderScope(
       retry: (retryCount, error) => null,
       overrides: [
+        authProvider.overrideWith(AuthenticatedController.new),
         configuracaoProvider.overrideWith(TestSettingsController.new),
         periodoAtivoProvider.overrideWith((ref) async => null),
         periodosProvider.overrideWith((ref) async => []),
@@ -38,8 +44,8 @@ void main() {
     expect(find.text('Nenhum período ativo'), findsOneWidget);
     for (final item in {
       'Disciplinas': 'Suas disciplinas',
-      'Atividades': 'Atividades acadêmicas',
-      'Calendário': 'Calendário acadêmico',
+      'Agenda': 'Calendário acadêmico',
+      'Perfil': 'Meu perfil',
     }.entries) {
       await tester.tap(find.text(item.key));
       await tester.pumpAndSettle();
@@ -80,6 +86,19 @@ void main() {
     expect(find.text('Olá, Marina!'), findsOneWidget);
   });
 
+  testWidgets('endereços antigos abrem a visão correspondente da agenda', (
+    tester,
+  ) async {
+    await mountApp(tester);
+    final router = GoRouter.of(tester.element(find.text('Gestão Acadêmica')));
+    router.go('/atividades');
+    await tester.pumpAndSettle();
+    expect(find.text('Atividades acadêmicas'), findsOneWidget);
+    router.go('/calendario');
+    await tester.pumpAndSettle();
+    expect(find.text('Calendário acadêmico'), findsOneWidget);
+  });
+
   testWidgets('telas aceitam texto ampliado em smartphone estreito', (
     tester,
   ) async {
@@ -91,11 +110,63 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await mountApp(tester);
     expect(tester.takeException(), isNull);
-    for (final name in ['Disciplinas', 'Atividades', 'Calendário']) {
+    for (final name in ['Disciplinas', 'Agenda', 'Perfil']) {
       await tester.tap(find.text(name));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('perfil seleciona nascimento válido pelo calendário e salva', (
+    tester,
+  ) async {
+    await mountApp(tester);
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    Finder campo(String label) => find.widgetWithText(TextFormField, label);
+    await tester.enterText(campo('Nome'), 'Marina');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(campo('Data de nascimento'));
+    await tester.pumpAndSettle();
+    await tester.tap(campo('Data de nascimento'));
+    await tester.pumpAndSettle();
+    final picker = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    final hoje = DateUtils.dateOnly(DateTime.now());
+    expect(picker.firstDate, DateTime(1900));
+    expect(picker.lastDate, hoje);
+    expect(picker.initialEntryMode, DatePickerEntryMode.calendarOnly);
+    await tester.tap(find.text('1').last);
+    await tester.tap(find.text('Selecionar'));
+    await tester.pumpAndSettle();
+    // Cancelar a reabertura mantém a data selecionada.
+    await tester.tap(find.byTooltip('Selecionar data de nascimento'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+          .initialDate,
+      DateTime(hoje.year, hoje.month, 1),
+    );
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(campo('Escola ou faculdade'));
+    await tester.enterText(campo('Escola ou faculdade'), 'IFES');
+    final salvar = find.widgetWithText(FilledButton, 'Salvar perfil');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(salvar);
+    await tester.pumpAndSettle();
+    await tester.tap(salvar);
+    await tester.pumpAndSettle();
+    final settings = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(configuracaoProvider).requireValue;
+    expect(settings.nomeUsuario, 'Marina');
+    expect(settings.dataNascimento, DateTime(hoje.year, hoje.month, 1));
+    expect(settings.instituicao, 'IFES');
   });
 
   testWidgets('erro de persistência oferece nova tentativa', (tester) async {
@@ -104,6 +175,7 @@ void main() {
       ProviderScope(
         retry: (retryCount, error) => null,
         overrides: [
+          authProvider.overrideWith(AuthenticatedController.new),
           configuracaoProvider.overrideWith(TestSettingsController.new),
           periodoAtivoProvider.overrideWith((ref) async {
             if (attempts++ == 0) {

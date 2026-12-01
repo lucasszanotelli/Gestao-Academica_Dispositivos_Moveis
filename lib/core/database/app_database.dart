@@ -4,11 +4,12 @@ import 'package:sqflite/sqflite.dart';
 import 'schema.dart';
 
 class AppDatabase {
-  AppDatabase({DatabaseFactory? factory, this.databasePath})
+  AppDatabase({DatabaseFactory? factory, this.databasePath, this.databaseName})
     : _factory = factory ?? databaseFactory;
 
   final DatabaseFactory _factory;
   final String? databasePath;
+  final String? databaseName;
   Future<Database>? _opening;
 
   // Compartilha inclusive a abertura em andamento, evitando condições de corrida.
@@ -18,14 +19,17 @@ class AppDatabase {
     try {
       final location =
           databasePath ??
-          path.join(await _factory.getDatabasesPath(), 'organiza_academico.db');
+          path.join(
+            await _factory.getDatabasesPath(),
+            databaseName ?? 'organiza_academico.db',
+          );
       return await _factory.openDatabase(
         location,
         options: OpenDatabaseOptions(
           version: databaseVersion,
           onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
           onCreate: createSchema,
-          // Migrações futuras devem ser incrementais; nunca recriar o banco.
+          onUpgrade: upgradeSchema,
         ),
       );
     } catch (_) {

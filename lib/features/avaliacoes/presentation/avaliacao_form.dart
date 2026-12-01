@@ -12,10 +12,12 @@ class AvaliacaoForm extends ConsumerStatefulWidget {
     required this.disciplinas,
     this.disciplinaId,
     this.avaliacao,
+    this.dataInicial,
   });
   final List<Disciplina> disciplinas;
   final int? disciplinaId;
   final Avaliacao? avaliacao;
+  final DateTime? dataInicial;
   @override
   ConsumerState<AvaliacaoForm> createState() => _AvaliacaoFormState();
 }
@@ -35,6 +37,7 @@ class _AvaliacaoFormState extends ConsumerState<AvaliacaoForm> {
   late TipoAvaliacao _tipo = widget.avaliacao?.tipo ?? TipoAvaliacao.prova;
   late DateTime _data =
       widget.avaliacao?.dataAvaliacao ??
+      widget.dataInicial ??
       DateTime.now().add(const Duration(days: 1));
   @override
   void dispose() {

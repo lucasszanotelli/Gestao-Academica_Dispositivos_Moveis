@@ -1,19 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/atividades/presentation/atividades_page.dart';
-import '../../features/calendario/presentation/calendario_page.dart';
+import '../../features/auth/presentation/auth_page.dart';
+
+import '../../features/calendario/presentation/agenda_page.dart';
 import '../../features/configuracoes/presentation/configuracoes_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/disciplinas/presentation/disciplinas_page.dart';
 import '../../features/periodos/presentation/periodos_page.dart';
 import 'app_shell.dart';
+import '../../features/perfil/presentation/perfil_page.dart';
 import '../../features/disciplinas/presentation/disciplina_detail_page.dart';
 import '../../features/avaliacoes/presentation/avaliacoes_page.dart';
 
-GoRouter createRouter() => GoRouter(
+GoRouter createRouter({
+  required bool Function() autenticado,
+  required Listenable refreshListenable,
+}) => GoRouter(
   initialLocation: '/',
+  refreshListenable: refreshListenable,
+  redirect: (context, state) {
+    final authRoute =
+        state.matchedLocation == '/login' ||
+        state.matchedLocation == '/cadastro';
+    if (!autenticado()) return authRoute ? null : '/login';
+    return authRoute ? '/' : null;
+  },
   routes: [
+    GoRoute(path: '/login', builder: (context, state) => const AuthPage()),
+    GoRoute(
+      path: '/cadastro',
+      builder: (context, state) => const AuthPage(cadastro: true),
+    ),
+    GoRoute(
+      path: '/atividades',
+      redirect: (context, state) => '/agenda?visao=lista',
+    ),
+    GoRoute(path: '/calendario', redirect: (context, state) => '/agenda'),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [
@@ -36,16 +59,23 @@ GoRouter createRouter() => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/atividades',
-              builder: (context, state) => const AtividadesPage(),
+              path: '/agenda',
+              builder: (context, state) {
+                final mostrarLista =
+                    state.uri.queryParameters['visao'] == 'lista';
+                return AgendaPage(
+                  key: ValueKey(mostrarLista),
+                  mostrarLista: mostrarLista,
+                );
+              },
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/calendario',
-              builder: (context, state) => const CalendarioPage(),
+              path: '/perfil',
+              builder: (context, state) => const PerfilPage(),
             ),
           ],
         ),

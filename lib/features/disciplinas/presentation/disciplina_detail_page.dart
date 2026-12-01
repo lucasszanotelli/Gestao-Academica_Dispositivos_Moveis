@@ -131,10 +131,8 @@ class DisciplinaDetailPage extends ConsumerWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
-                    onPressed: () => showEditor(
-                      context,
-                      AtividadeForm(disciplinas: disciplinas, disciplinaId: id),
-                    ),
+                    onPressed: () =>
+                        showEditor(context, AtividadeForm(disciplinaId: id)),
                     icon: const Icon(Icons.add),
                     label: const Text('Nova atividade'),
                   ),

@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../domain/configuracao.dart';
+import '../../auth/presentation/conta_google_card.dart';
 
 class ConfiguracoesPage extends ConsumerWidget {
   const ConfiguracoesPage({super.key});
@@ -13,17 +15,23 @@ class ConfiguracoesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: AppBar(title: const Text('Configurações')),
     body: SafeArea(
-      child: AsyncContent(
-        value: ref.watch(configuracaoProvider),
-        onRetry: () => ref.invalidate(configuracaoProvider),
-        builder: (settings) => _SettingsForm(settings: settings),
+      child: ListView(
+        children: [
+          const Padding(padding: EdgeInsets.all(16), child: ContaGoogleCard()),
+          AsyncContent(
+            value: ref.watch(configuracaoProvider),
+            onRetry: () => ref.invalidate(configuracaoProvider),
+            builder: (settings) =>
+                _SettingsForm(key: ObjectKey(settings), settings: settings),
+          ),
+        ],
       ),
     ),
   );
 }
 
 class _SettingsForm extends ConsumerStatefulWidget {
-  const _SettingsForm({required this.settings});
+  const _SettingsForm({super.key, required this.settings});
   final Configuracao settings;
 
   @override
@@ -49,6 +57,8 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           .salvar(
             Configuracao(
               nomeUsuario: _nome.text,
+              dataNascimento: widget.settings.dataNascimento,
+              instituicao: widget.settings.instituicao,
               tema: _tema,
               notificacoesAtivas: widget.settings.notificacoesAtivas,
               antecedenciaLembrete: widget.settings.antecedenciaLembrete,
@@ -77,69 +87,72 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(24),
-    children: [
-      Text('Do seu jeito', style: Theme.of(context).textTheme.headlineSmall),
-      const SizedBox(height: 24),
-      TextField(
-        controller: _nome,
-        enabled: !_saving,
-        textCapitalization: TextCapitalization.words,
-        maxLength: 80,
-        decoration: const InputDecoration(
-          labelText: 'Nome de exibição',
-          hintText: 'Como podemos chamar você?',
-        ),
-      ),
-      const SizedBox(height: 16),
-      DropdownButtonFormField<TemaApp>(
-        initialValue: _tema,
-        decoration: const InputDecoration(labelText: 'Aparência'),
-        items: const [
-          DropdownMenuItem(
-            value: TemaApp.automatico,
-            child: Text('Automático (sistema)'),
-          ),
-          DropdownMenuItem(value: TemaApp.claro, child: Text('Claro')),
-          DropdownMenuItem(value: TemaApp.escuro, child: Text('Escuro')),
-        ],
-        onChanged: _saving ? null : (value) => setState(() => _tema = value!),
-      ),
-      const SizedBox(height: 24),
-      FilledButton.icon(
-        onPressed: _saving ? null : _save,
-        icon: _saving
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.save_outlined),
-        label: Text(_saving ? 'Salvando…' : 'Salvar preferências'),
-      ),
-      const SizedBox(height: 24),
-      const Card(
-        child: ListTile(
-          leading: Icon(Icons.notifications_none),
-          title: Text('Lembretes'),
-          subtitle: Text(
-            'As notificações de atividades e avaliações estarão disponíveis em uma próxima atualização.',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Do seu jeito', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 24),
+        TextField(
+          controller: _nome,
+          enabled: !_saving,
+          textCapitalization: TextCapitalization.words,
+          maxLength: 80,
+          decoration: const InputDecoration(
+            labelText: 'Nome de exibição',
+            hintText: 'Como podemos chamar você?',
           ),
         ),
-      ),
-      const SizedBox(height: 16),
-      const AboutListTile(
-        applicationName: 'Gestão Acadêmica',
-        applicationVersion: '1.0.0',
-        applicationIcon: Icon(Icons.school_outlined),
-        aboutBoxChildren: [
-          Text(
-            'Organização acadêmica para estudantes universitários, com dados armazenados no próprio dispositivo.',
+        const SizedBox(height: 16),
+        DropdownButtonFormField<TemaApp>(
+          initialValue: _tema,
+          decoration: const InputDecoration(labelText: 'Aparência'),
+          items: const [
+            DropdownMenuItem(
+              value: TemaApp.automatico,
+              child: Text('Automático (sistema)'),
+            ),
+            DropdownMenuItem(value: TemaApp.claro, child: Text('Claro')),
+            DropdownMenuItem(value: TemaApp.escuro, child: Text('Escuro')),
+          ],
+          onChanged: _saving ? null : (value) => setState(() => _tema = value!),
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          onPressed: _saving ? null : _save,
+          icon: _saving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.save_outlined),
+          label: Text(_saving ? 'Salvando…' : 'Salvar preferências'),
+        ),
+        const SizedBox(height: 24),
+        const Card(
+          child: ListTile(
+            leading: Icon(Icons.notifications_none),
+            title: Text('Lembretes'),
+            subtitle: Text(
+              'As notificações de atividades e avaliações estarão disponíveis em uma próxima atualização.',
+            ),
           ),
-        ],
-        child: Text('Sobre o aplicativo'),
-      ),
-    ],
+        ),
+        const SizedBox(height: 16),
+        const AboutListTile(
+          applicationName: 'Gestão Acadêmica',
+          applicationVersion: '1.0.0',
+          applicationIcon: AppLogo(size: 56),
+          aboutBoxChildren: [
+            Text(
+              'Organização acadêmica para estudantes universitários, com dados armazenados no próprio dispositivo.',
+            ),
+          ],
+          child: Text('Sobre o aplicativo'),
+        ),
+      ],
+    ),
   );
 }

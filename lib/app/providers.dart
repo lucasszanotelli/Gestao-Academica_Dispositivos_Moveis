@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import '../features/perfil/domain/coeficiente_rendimento.dart';
+
+import '../features/auth/data/auth_controller.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/database/app_database.dart';
@@ -16,7 +20,8 @@ import '../features/periodos/data/periodo_repository.dart';
 import '../features/periodos/domain/periodo_letivo.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
-  final database = AppDatabase();
+  final id = ref.watch(authProvider.select((s) => s.usuario?.id));
+  final database = AppDatabase(databaseName: bancoDaConta(id));
   ref.onDispose(() => unawaited(database.close()));
   return database;
 });
@@ -54,8 +59,26 @@ final configuracaoProvider =
 
 class ConfiguracaoController extends AsyncNotifier<Configuracao> {
   @override
-  Future<Configuracao> build() =>
-      ref.watch(configuracaoRepositoryProvider).carregar();
+  Future<Configuracao> build() async {
+    final user = ref.watch(authProvider.select((s) => s.usuario));
+    final repository = ref.watch(configuracaoRepositoryProvider);
+    final settings = await repository.carregar();
+    final merged = Configuracao(
+      nomeUsuario: settings.nomeUsuario.isEmpty
+          ? user?.displayName ?? ''
+          : settings.nomeUsuario,
+      dataNascimento: settings.dataNascimento ?? user?.dataNascimento,
+      instituicao: settings.instituicao,
+      tema: settings.tema,
+      notificacoesAtivas: settings.notificacoesAtivas,
+      antecedenciaLembrete: settings.antecedenciaLembrete,
+    );
+    if (merged.nomeUsuario != settings.nomeUsuario ||
+        merged.dataNascimento != settings.dataNascimento) {
+      await repository.salvar(merged);
+    }
+    return merged;
+  }
 
   Future<void> salvar(Configuracao value) async {
     // Só publica o novo estado depois de persistir com sucesso.
@@ -103,3 +126,21 @@ void atualizarDados(WidgetRef ref) {
   ref.invalidate(atividadesDisciplinaProvider);
   ref.invalidate(avaliacoesDisciplinaProvider);
 }
+
+// Todos os períodos, incluindo disciplinas reprovadas com notas completas.
+final crGeralProvider = FutureProvider<CoeficienteRendimento>((ref) async {
+  final periodos = await ref.watch(periodosProvider.future);
+  final disciplinas = <Disciplina>[];
+  for (final periodo in periodos) {
+    disciplinas.addAll(
+      await ref.watch(disciplinasPeriodoProvider(periodo.id!).future),
+    );
+  }
+  final avaliacoes = <int, List<Avaliacao>>{};
+  for (final disciplina in disciplinas) {
+    avaliacoes[disciplina.id!] = await ref.watch(
+      avaliacoesDisciplinaProvider(disciplina.id!).future,
+    );
+  }
+  return CoeficienteRendimento.calcular(disciplinas, avaliacoes);
+});

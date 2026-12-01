@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/widgets/app_logo.dart';
+
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -8,7 +10,13 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Gestão Acadêmica'),
+      title: const Row(
+        children: [
+          AppLogo(size: 36),
+          SizedBox(width: 10),
+          Flexible(child: Text('Gestão Acadêmica')),
+        ],
+      ),
       actions: [
         PopupMenuButton<String>(
           tooltip: 'Mais opções',
@@ -40,14 +48,14 @@ class AppShell extends StatelessWidget {
           label: 'Disciplinas',
         ),
         NavigationDestination(
-          icon: Icon(Icons.checklist_outlined),
-          selectedIcon: Icon(Icons.checklist),
-          label: 'Atividades',
-        ),
-        NavigationDestination(
           icon: Icon(Icons.calendar_month_outlined),
           selectedIcon: Icon(Icons.calendar_month),
-          label: 'Calendário',
+          label: 'Agenda',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Perfil',
         ),
       ],
     ),

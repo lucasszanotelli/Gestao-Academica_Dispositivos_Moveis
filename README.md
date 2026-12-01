@@ -46,8 +46,7 @@ tela preparatória. Não há dados fictícios permanentes no banco de produção
 ## Tecnologias
 
 Flutter 3.47.1 / Dart 3.13.1, Riverpod 3, `go_router`, `sqflite`, `intl` e
-`flutter_localizations`. `flutter_local_notifications` já está declarado para a
-Fase 4; isso não significa que os lembretes estejam funcionando nesta entrega.
+`flutter_localizations`. As notificações locais serão integradas na Fase 4.
 Testes usam `flutter_test` e `sqflite_common_ffi` (SQLite real no host).
 As versões resolvidas estão fixadas em `pubspec.lock`.
 
@@ -60,9 +59,8 @@ As versões resolvidas estão fixadas em `pubspec.lock`.
 - Emulador ou aparelho com Android 7.0 / API 24 ou superior.
 - Internet apenas para obter ferramentas e dependências durante o desenvolvimento.
 
-A API mínima foi explicitada como 24 por exigência da versão resolvida do plugin
-de notificações. O Gradle habilita core library desugaring conforme a documentação
-do plugin. O pacote Dart agora se chama `gestao_academica` e o nome exibido é **Gestão Acadêmica**.
+A API mínima é 24, conforme exigido pelos plugins Firebase e Google Sign-In.
+O pacote Dart se chama `gestao_academica` e o nome exibido é **Gestão Acadêmica**.
 Os identificadores nativos e o arquivo SQLite foram preservados para manter os dados
 de instalações existentes. A pasta do workspace continua `untitled1`; não é
 necessário movê-la para executar o projeto. Os módulos da IDE foram renomeados.
@@ -76,9 +74,8 @@ flutter pub get
 flutter doctor -v
 ```
 
-Neste computador o Flutter foi encontrado em `/home/lucas/Android/flutter/bin`.
-Se não estiver no PATH, use esse caminho antes de `flutter` e `dart`, ou configure
-o PATH no terminal/Android Studio. `android/local.properties` é local à máquina.
+Instale o SDK Flutter fora do repositório e adicione a pasta `bin` do SDK ao PATH
+do terminal. Configure o mesmo SDK na IDE. `android/local.properties` é local à máquina.
 Instale os componentes ausentes pelo SDK Manager e aceite as licenças com
 `flutter doctor --android-licenses` quando as command-line tools estiverem disponíveis.
 
@@ -226,3 +223,90 @@ usabilidade e notificações em dispositivo fazem parte das próximas fases.
 Possibilidades futuras, fora da versão inicial: exportação e restauração local,
 melhorias de acessibilidade validadas com TalkBack e suporte explícito a outras
 plataformas. Os requisitos completos e seu estado estão em `REQUISITOS.md`.
+
+## Login com Google e Firebase
+
+Em **Configurações → Entrar com Google**, o app autentica pelo Firebase Authentication
+e salva nome, e-mail, foto e data de atualização em `users/{firebaseUid}` no Cloud
+Firestore. Tokens não são gravados no banco. A sessão é restaurada pelo Firebase.
+Se o perfil não puder ser salvo, a conta permanece conectada e a interface oferece
+**Salvar perfil novamente**.
+
+Disciplinas, períodos, atividades, notas e preferências continuam no SQLite local,
+separados pelo ID Google da conta para preservar os bancos existentes. Ao sair,
+o app volta ao banco sem login. Não há sincronização dos dados acadêmicos entre
+aparelhos nem migração automática dos dados sem login.
+
+### Configurar o projeto Firebase
+
+1. Crie ou selecione seu projeto no [Firebase Console](https://console.firebase.google.com/).
+2. Em **Authentication → Sign-in method**, ative **Google** e defina o e-mail de suporte.
+3. Crie um banco **Cloud Firestore**. Publique o conteúdo de `firestore.rules` na
+   aba **Regras**; cada usuário só pode acessar o próprio perfil. Não use regras públicas.
+4. Instale as CLIs, autentique e configure os aplicativos:
+
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project=SEU_PROJECT_ID --platforms=android,ios,macos
+   ```
+
+   Selecione apenas as plataformas que for utilizar. Esse comando substitui o arquivo
+   preparatório `lib/firebase_options.dart` pelos identificadores reais do projeto e
+   gera os arquivos de configuração das plataformas. Execute novamente ao alterar
+   plataformas ou habilitar a integração Google.
+5. Para Android, registre o pacote atual `com.example.untitled1` e os SHA-1/SHA-256
+   dos certificados de desenvolvimento e produção nas configurações do Firebase.
+   Consulte os certificados com `./gradlew signingReport` na pasta `android`.
+   Atualize a configuração após cadastrar os certificados. Use um aparelho ou
+   emulador com Google Play Services.
+6. Para iOS/macOS, configure no `Info.plist` o URL scheme `REVERSED_CLIENT_ID`
+   do `GoogleService-Info.plist`. No macOS, habilite Keychain Sharing.
+   Se necessário, informe `GOOGLE_CLIENT_ID` e `GOOGLE_SERVER_CLIENT_ID` com
+   `--dart-define`; o server client ID é o cliente OAuth Web do mesmo projeto.
+7. Execute `flutter pub get` e reconstrua com `flutter run`.
+
+Sem a configuração real, o app continua disponível offline e informa que o Firebase
+precisa ser configurado. O login e a gravação remota precisam ser validados com seu
+projeto e um dispositivo. Web, Linux e Windows não têm persistência acadêmica de
+produção nesta entrega.
+
+Referências: [configuração Flutter/Firebase](https://firebase.google.com/docs/flutter/setup)
+e [autenticação Google](https://firebase.google.com/docs/auth/flutter/federated-auth).
+
+## Perfil e CR geral
+
+A aba **Perfil** do menu inferior permite editar nome, data de nascimento e
+escola/faculdade. Esses campos ficam no SQLite da conta atual, também disponíveis
+sem login. O esquema v2 acrescenta os campos sem apagar os dados existentes.
+O nome é compartilhado com as configurações e a saudação inicial.
+
+O **CR geral** é uma estimativa na escala 0–10: soma das médias finais das disciplinas
+multiplicadas pelas respectivas cargas horárias, dividida pela soma dessas cargas.
+Cada média usa os pesos das avaliações. Inclui todos os períodos e reprovações;
+exclui disciplinas sem avaliações, com notas pendentes ou sem carga horária.
+Sem disciplinas elegíveis, exibe “Ainda sem CR”. As regras oficiais da instituição
+podem diferir. Alterações nas notas ou disciplinas atualizam o indicador.
+
+## Entrada, login e cadastro
+
+Sem sessão, o aplicativo abre na tela **Entrar**, com e-mail/senha e Google.
+**Não tenho conta. Cadastrar** abre o formulário com nome, nascimento, e-mail,
+senha e confirmação. A senha exige pelo menos seis caracteres; políticas mais
+restritivas configuradas no Firebase também são aplicadas pelo servidor.
+As telas internas exigem sessão. Entrar ou cadastrar abre o painel; sair volta ao
+login. A sessão persistida pula as telas de autenticação nas próximas aberturas.
+
+Ative **E-mail/senha** e **Google** em **Firebase Authentication → Método de login**.
+Publique novamente `firestore.rules`, que agora permite `birthDate` no documento
+`users/{uid}`. Nome e nascimento do cadastro são salvos no perfil do Firestore e
+preenchem os campos locais que ainda estiverem vazios. Valores locais já editados
+são preservados. Edições posteriores na aba Perfil continuam locais nesta versão.
+Senhas e confirmações nunca são salvas no SQLite ou no Firestore.
+Se o perfil remoto falhar após criar a conta, a sessão permanece conectada e a
+aba Perfil permite tentar salvar novamente, sem criar outra conta.
+
+Testes automatizados usam um serviço de autenticação controlado; criação de conta
+e login reais dependem dos provedores habilitados, das regras publicadas e de
+validação em dispositivo Android com o projeto Firebase configurado.
