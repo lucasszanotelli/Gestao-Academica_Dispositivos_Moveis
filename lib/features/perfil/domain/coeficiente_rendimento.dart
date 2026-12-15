@@ -2,6 +2,16 @@ import '../../avaliacoes/domain/avaliacao.dart';
 import '../../avaliacoes/domain/resultado_disciplina.dart';
 import '../../disciplinas/domain/disciplina.dart';
 
+enum EscalaCr {
+  dez(10),
+  cem(100);
+
+  const EscalaCr(this.maximo);
+  final int maximo;
+
+  double converter(double media) => media * (maximo / 10);
+}
+
 class CoeficienteRendimento {
   const CoeficienteRendimento({this.media, this.disciplinas = 0});
   final double? media;

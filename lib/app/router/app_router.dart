@@ -63,8 +63,14 @@ GoRouter createRouter({
               builder: (context, state) {
                 final mostrarLista =
                     state.uri.queryParameters['visao'] == 'lista';
+                final instante = int.tryParse(
+                  state.uri.queryParameters['instante'] ?? '',
+                );
                 return AgendaPage(
-                  key: ValueKey(mostrarLista),
+                  key: ValueKey((mostrarLista, instante)),
+                  diaInicial: instante == null
+                      ? null
+                      : DateTime.fromMillisecondsSinceEpoch(instante),
                   mostrarLista: mostrarLista,
                 );
               },

@@ -78,7 +78,9 @@ final _eventosProvider =
     });
 
 class CalendarioPage extends ConsumerStatefulWidget {
-  const CalendarioPage({super.key});
+  const CalendarioPage({super.key, this.diaInicial});
+
+  final DateTime? diaInicial;
 
   @override
   ConsumerState<CalendarioPage> createState() => _CalendarioPageState();
@@ -86,7 +88,7 @@ class CalendarioPage extends ConsumerStatefulWidget {
 
 class _CalendarioPageState extends ConsumerState<CalendarioPage>
     with AutomaticKeepAliveClientMixin {
-  DateTime _dia = DateUtils.dateOnly(DateTime.now());
+  late DateTime _dia = DateUtils.dateOnly(widget.diaInicial ?? DateTime.now());
   int? _disciplinaId;
 
   @override

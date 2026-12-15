@@ -12,9 +12,11 @@ class AvaliacaoCard extends ConsumerWidget {
     super.key,
     required this.avaliacao,
     required this.disciplinas,
+    this.mostrarMenu = true,
   });
   final Avaliacao avaliacao;
   final List<Disciplina> disciplinas;
+  final bool mostrarMenu;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final a = avaliacao;
@@ -29,27 +31,31 @@ class AvaliacaoCard extends ConsumerWidget {
           context,
           AvaliacaoForm(disciplinas: disciplinas, avaliacao: a),
         ),
-        trailing: RecordActions(
-          onEdit: () => showEditor(
-            context,
-            AvaliacaoForm(disciplinas: disciplinas, avaliacao: a),
-          ),
-          onDelete: () async {
-            if (!await confirmDelete(
-              context,
-              'Excluir “${a.titulo}” e sua nota permanentemente?',
-            )) {
-              return;
-            }
-            await ref.read(avaliacaoRepositoryProvider).excluir(a.id!);
-            if (context.mounted) {
-              atualizarDados(ref);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Avaliação e nota excluídas.')),
-              );
-            }
-          },
-        ),
+        trailing: !mostrarMenu
+            ? null
+            : RecordActions(
+                onEdit: () => showEditor(
+                  context,
+                  AvaliacaoForm(disciplinas: disciplinas, avaliacao: a),
+                ),
+                onDelete: () async {
+                  if (!await confirmDelete(
+                    context,
+                    'Excluir “${a.titulo}” e sua nota permanentemente?',
+                  )) {
+                    return;
+                  }
+                  await ref.read(avaliacaoRepositoryProvider).excluir(a.id!);
+                  if (context.mounted) {
+                    atualizarDados(ref);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Avaliação e nota excluídas.'),
+                      ),
+                    );
+                  }
+                },
+              ),
       ),
     );
   }

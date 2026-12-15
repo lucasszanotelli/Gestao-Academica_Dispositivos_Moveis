@@ -11,6 +11,7 @@ import 'package:gestao_academica/core/database/app_database.dart';
 import 'package:gestao_academica/core/database/sqlite_store.dart';
 import 'package:gestao_academica/features/configuracoes/data/configuracao_repository.dart';
 import 'package:gestao_academica/features/configuracoes/domain/configuracao.dart';
+import 'package:gestao_academica/features/perfil/domain/coeficiente_rendimento.dart';
 
 class RegisteredController extends AuthController {
   @override
@@ -63,6 +64,8 @@ void main() {
     expect(original.tema, TemaApp.escuro);
     expect(original.instituicao, '');
     expect(original.dataNascimento, isNull);
+    expect(await repository.carregarEscalaCr(), EscalaCr.dez);
+    await repository.salvarEscalaCr(EscalaCr.cem);
     expect(
       (await (await database.database).query('registro_existente'))
           .single['id'],
@@ -83,6 +86,7 @@ void main() {
     expect(perfil.instituicao, 'IFES');
     expect(perfil.dataNascimento, DateTime(2000, 2, 29));
     expect(perfil.tema, TemaApp.escuro);
+    expect(await repository.carregarEscalaCr(), EscalaCr.cem);
   });
   test(
     'perfil do cadastro preenche SQLite e preserva alterações locais',

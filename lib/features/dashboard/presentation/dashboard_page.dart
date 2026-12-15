@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/providers.dart';
 import '../../auth/data/auth_controller.dart';
@@ -9,6 +8,7 @@ import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/academic_forms.dart';
 import '../../atividades/presentation/atividade_form.dart';
 import '../../avaliacoes/presentation/avaliacao_form.dart';
+import '../../perfil/presentation/cr_geral_card.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -104,34 +104,7 @@ class DashboardPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 24),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('CR geral', style: theme.textTheme.titleLarge),
-                const SizedBox(height: 8),
-                AsyncContent(
-                  value: ref.watch(crGeralProvider),
-                  onRetry: () => ref.invalidate(crGeralProvider),
-                  builder: (cr) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        cr.media == null
-                            ? 'Ainda sem CR'
-                            : '${NumberFormat('0.00', 'pt_BR').format(cr.media)} / 10',
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      Text('Estimativa com ${cr.disciplinas} disciplina(s)'),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        const CrGeralCard(),
         const SizedBox(height: 12),
         Card(
           child: Padding(

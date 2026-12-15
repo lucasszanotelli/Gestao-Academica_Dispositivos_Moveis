@@ -1,4 +1,5 @@
 import '../../../core/database/sqlite_store.dart';
+import '../../perfil/domain/coeficiente_rendimento.dart';
 import '../domain/configuracao.dart';
 
 class ConfiguracaoRepository {
@@ -18,6 +19,21 @@ class ConfiguracaoRepository {
       antecedenciaLembrete: row['antecedencia_lembrete'] as int,
     );
   });
+
+  Future<EscalaCr> carregarEscalaCr() => store.read((db) async {
+    final row = (await db.query(
+      'configuracoes',
+      columns: ['escala_cr'],
+      where: 'id = 1',
+    )).single;
+    return EscalaCr.values.firstWhere(
+      (escala) => escala.maximo == row['escala_cr'],
+    );
+  });
+
+  Future<void> salvarEscalaCr(EscalaCr escala) async {
+    await store.save('configuracoes', 1, {'escala_cr': escala.maximo});
+  }
 
   Future<void> salvar(Configuracao value) async {
     await store.save('configuracoes', 1, {

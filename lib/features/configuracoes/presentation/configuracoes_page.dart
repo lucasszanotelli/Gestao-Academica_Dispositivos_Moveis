@@ -41,6 +41,8 @@ class _SettingsForm extends ConsumerStatefulWidget {
 class _SettingsFormState extends ConsumerState<_SettingsForm> {
   late final _nome = TextEditingController(text: widget.settings.nomeUsuario);
   late TemaApp _tema = widget.settings.tema;
+  late bool _notificacoesAtivas = widget.settings.notificacoesAtivas;
+  late int _antecedencia = widget.settings.antecedenciaLembrete;
   bool _saving = false;
 
   @override
@@ -52,6 +54,23 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
+      if (_notificacoesAtivas) {
+        final autorizado = await ref
+            .read(lembretesLocaisProvider)
+            .solicitarPermissao();
+        if (!mounted) return;
+        if (!autorizado) {
+          setState(() => _notificacoesAtivas = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Permita as notificações nas configurações do aparelho para ativar os lembretes.',
+              ),
+            ),
+          );
+          return;
+        }
+      }
       await ref
           .read(configuracaoProvider.notifier)
           .salvar(
@@ -60,8 +79,8 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               dataNascimento: widget.settings.dataNascimento,
               instituicao: widget.settings.instituicao,
               tema: _tema,
-              notificacoesAtivas: widget.settings.notificacoesAtivas,
-              antecedenciaLembrete: widget.settings.antecedenciaLembrete,
+              notificacoesAtivas: _notificacoesAtivas,
+              antecedenciaLembrete: _antecedencia,
             ),
           );
       if (mounted) {
@@ -119,6 +138,38 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           onChanged: _saving ? null : (value) => setState(() => _tema = value!),
         ),
         const SizedBox(height: 24),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.notifications_none),
+          title: const Text('Lembretes locais'),
+          subtitle: Text(
+            ref.read(lembretesLocaisProvider).disponivel
+                ? 'Receba avisos sobre entregas e avaliações.'
+                : 'Disponível no Android e no iOS.',
+          ),
+          value: _notificacoesAtivas,
+          onChanged: _saving || !ref.read(lembretesLocaisProvider).disponivel
+              ? null
+              : (value) => setState(() => _notificacoesAtivas = value),
+        ),
+        if (_notificacoesAtivas) ...[
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int>(
+            initialValue: _antecedencia,
+            decoration: const InputDecoration(
+              labelText: 'Avisar com antecedência de',
+            ),
+            items: const [
+              DropdownMenuItem(value: 1, child: Text('1 hora')),
+              DropdownMenuItem(value: 24, child: Text('1 dia')),
+              DropdownMenuItem(value: 72, child: Text('3 dias')),
+            ],
+            onChanged: _saving
+                ? null
+                : (value) => setState(() => _antecedencia = value!),
+          ),
+        ],
+        const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: _saving ? null : _save,
           icon: _saving
@@ -131,15 +182,6 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           label: Text(_saving ? 'Salvando…' : 'Salvar preferências'),
         ),
         const SizedBox(height: 24),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.notifications_none),
-            title: Text('Lembretes'),
-            subtitle: Text(
-              'As notificações de atividades e avaliações estarão disponíveis em uma próxima atualização.',
-            ),
-          ),
-        ),
         const SizedBox(height: 16),
         const AboutListTile(
           applicationName: 'Gestão Acadêmica',

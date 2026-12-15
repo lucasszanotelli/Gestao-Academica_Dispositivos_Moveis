@@ -7,8 +7,7 @@ disciplina de Desenvolvimento de Aplicativos para Dispositivos Móveis.
 ## Entrega atual: Fases 1 e 2
 
 A base e as funcionalidades essenciais estão implementadas. O desenvolvimento
-continua incremental; dashboard completo, calendário, filtros e notificações
-permanecem nas próximas fases.
+continua incremental, com Agenda, lembretes locais no Android e simulador de notas já disponíveis.
 
 Implementado:
 
@@ -40,13 +39,22 @@ Implementado:
 5. No menu superior, consulte períodos anteriores ou personalize nome e aparência.
 
 A listagem de atividades do período ativo inclui pendentes e concluídas, ordenadas
-por prazo. Pesquisa e filtros serão adicionados na Fase 3. O calendário ainda é uma
-tela preparatória. Não há dados fictícios permanentes no banco de produção.
+por prazo. A **Agenda → Calendário** reúne atividades e avaliações por dia.
+
+**Configurações → Lembretes locais** permite escolher 1 hora, 1 dia ou 3 dias de
+antecedência. Salve as preferências e autorize as notificações quando o Android
+pedir. O sistema pode atrasar a entrega do aviso. Ao tocar nele, a Agenda abre
+no dia do compromisso.
+
+Em **Disciplinas → Detalhes → Simular notas**, deixe os campos em branco para
+ver a nota necessária nas avaliações restantes, ou preencha notas hipotéticas
+para projetar a média. É preciso ter uma avaliação cadastrada sem nota para
+simular. Fechar o simulador descarta o cenário.
 
 ## Tecnologias
 
 Flutter 3.47.1 / Dart 3.13.1, Riverpod 3, `go_router`, `sqflite`, `intl` e
-`flutter_localizations`. As notificações locais serão integradas na Fase 4.
+`flutter_localizations`. Os lembretes usam `flutter_local_notifications`.
 Testes usam `flutter_test` e `sqflite_common_ffi` (SQLite real no host).
 As versões resolvidas estão fixadas em `pubspec.lock`.
 
@@ -282,7 +290,9 @@ escola/faculdade. Esses campos ficam no SQLite da conta atual, também disponív
 sem login. O esquema v2 acrescenta os campos sem apagar os dados existentes.
 O nome é compartilhado com as configurações e a saudação inicial.
 
-O **CR geral** é uma estimativa na escala 0–10: soma das médias finais das disciplinas
+O **CR geral** é uma estimativa exibida em escala de 0 a 10 ou de 0 a 100.
+Escolha a escala pelo botão de configuração no cartão do CR em **Início** ou **Perfil**.
+O cálculo usa a soma das médias finais das disciplinas
 multiplicadas pelas respectivas cargas horárias, dividida pela soma dessas cargas.
 Cada média usa os pesos das avaliações. Inclui todos os períodos e reprovações;
 exclui disciplinas sem avaliações, com notas pendentes ou sem carga horária.

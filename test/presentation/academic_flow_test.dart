@@ -364,6 +364,47 @@ void main() {
     await enter(tester, 'Descrição (opcional)', 'Descrição revisada');
     await tapText(tester, 'Salvar');
     expect(find.textContaining('Descrição revisada'), findsOneWidget);
+
+    await tapText(tester, 'Disciplinas');
+    await tapText(tester, 'Mobile');
+    for (final titulo in ['Prova 2', 'Projeto Flutter']) {
+      final card = find.widgetWithText(Card, titulo);
+      await tester.ensureVisible(card);
+      expect(
+        find.descendant(of: card, matching: find.byType(RecordActions)),
+        findsNothing,
+      );
+    }
+    final checkbox = find.byType(Checkbox);
+    final periodo = (await container.read(periodoRepositoryProvider).ativo())!;
+    final disciplina =
+        (await container.read(disciplinaRepositoryProvider).listar(periodo.id!))
+            .single;
+    final atividades = container.read(atividadeRepositoryProvider);
+
+    await tester.ensureVisible(checkbox);
+    await settle(tester);
+    expect(tester.widget<Checkbox>(checkbox).value, isFalse);
+    await tester.tap(checkbox);
+    await settle(tester);
+    expect(tester.widget<Checkbox>(checkbox).value, isTrue);
+    expect(
+      (await atividades.listar(disciplina.id!)).single.dataConclusao,
+      isNotNull,
+    );
+    await tester.ensureVisible(checkbox);
+    await settle(tester);
+    await tester.tap(checkbox);
+    await settle(tester);
+    expect(tester.widget<Checkbox>(checkbox).value, isFalse);
+    expect(
+      (await atividades.listar(disciplina.id!)).single.dataConclusao,
+      isNull,
+    );
+
+    await tester.tap(find.byTooltip('Voltar'));
+    await settle(tester);
+    await tapText(tester, 'Agenda');
     await tester.tap(find.byTooltip('Ações do registro'));
     await settle(tester);
     await tapText(tester, 'Marcar como concluída');

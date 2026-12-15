@@ -74,6 +74,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Escuro').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Salvar preferências'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Salvar preferências'));
     await tester.pumpAndSettle();
     expect(find.text('Preferências salvas.'), findsOneWidget);

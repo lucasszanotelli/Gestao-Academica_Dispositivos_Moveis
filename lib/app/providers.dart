@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../features/lembretes/data/lembrete_repository.dart';
+import '../features/lembretes/data/lembretes_locais.dart';
+import '../features/lembretes/domain/lembrete.dart';
 import '../features/perfil/domain/coeficiente_rendimento.dart';
 
 import '../features/auth/data/auth_controller.dart';
@@ -117,6 +120,25 @@ final atividadesAtivasProvider = FutureProvider<List<Atividade>>((ref) async {
     ..sort((a, b) => a.dataEntrega.compareTo(b.dataEntrega));
 });
 
+final lembretesLocaisProvider = Provider((ref) => LembretesLocais());
+
+final planoLembretesProvider =
+    FutureProvider<({String? conta, List<Lembrete> lembretes})>((ref) async {
+      final conta = ref.watch(
+        authProvider.select((estado) => estado.usuario?.uid),
+      );
+      if (conta == null) return (conta: null, lembretes: const <Lembrete>[]);
+      final repository = LembreteRepository(ref.watch(storeProvider));
+      final settings = await ref.watch(configuracaoProvider.future);
+      if (!settings.notificacoesAtivas) {
+        return (conta: conta, lembretes: const <Lembrete>[]);
+      }
+      final lembretes = await repository.futuros(
+        Duration(hours: settings.antecedenciaLembrete),
+      );
+      return (conta: conta, lembretes: lembretes);
+    });
+
 // Invalida famílias completas para refletir também mudanças de vínculo e cascatas.
 void atualizarDados(WidgetRef ref) {
   ref.invalidate(periodosProvider);
@@ -125,6 +147,23 @@ void atualizarDados(WidgetRef ref) {
   ref.invalidate(disciplinaProvider);
   ref.invalidate(atividadesDisciplinaProvider);
   ref.invalidate(avaliacoesDisciplinaProvider);
+  ref.invalidate(planoLembretesProvider);
+}
+
+final escalaCrProvider = AsyncNotifierProvider<EscalaCrController, EscalaCr>(
+  EscalaCrController.new,
+);
+
+class EscalaCrController extends AsyncNotifier<EscalaCr> {
+  @override
+  Future<EscalaCr> build() =>
+      ref.watch(configuracaoRepositoryProvider).carregarEscalaCr();
+
+  Future<void> salvar(EscalaCr escala) async {
+    final sessao = ref;
+    await sessao.read(configuracaoRepositoryProvider).salvarEscalaCr(escala);
+    if (sessao.mounted) state = AsyncData(escala);
+  }
 }
 
 // Todos os períodos, incluindo disciplinas reprovadas com notas completas.

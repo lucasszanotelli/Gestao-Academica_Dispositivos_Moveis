@@ -2,7 +2,7 @@
 
 Fonte: prompt fornecido pelo usuário. O desenvolvimento segue cinco fases, conforme
 sua instrução final: começar pela fundação e não implementar todas de uma vez.
-**Estado atual: Fases 1 e 2 implementadas; integração da Fase 3 e notificações pendentes.**
+**Estado atual: fases 1 e 2 implementadas, com Agenda, lembretes locais no Android e simulador de notas já disponíveis.**
 
 ## Requisitos funcionais
 
@@ -12,10 +12,11 @@ sua instrução final: começar pela fundação e não implementar todas de uma 
 | RF02 | CRUD de disciplinas por período; nome obrigatório, professor opcional, carga opcional positiva, cor, média mínima 0–10; detalhes com atividades e avaliações. | CRUD, validações e detalhes implementados; vínculo ao período preservado na edição. |
 | RF03 | CRUD de atividades; título, descrição, disciplina existente, tipo, prazo com hora, prioridade baixa/média/alta, situação e data de conclusão; concluir/reabrir; ordenar por prazo; identificar atrasadas; filtros por disciplina, prioridade, status e prazo. | CRUD, concluir/reabrir, prioridade, prazo e identificação de atraso implementados. Filtros na Fase 3. |
 | RF04 | CRUD de avaliações e notas; disciplina, título, tipo, data/hora, peso positivo, nota opcional 0–10; média ponderada ignora avaliações sem nota; pesos total/avaliado; média parcial identificada; resultado definitivo somente com todas as notas, comparando a média mínima da disciplina. | CRUD de avaliações e notas, médias parcial/final, pesos e comparação com a média mínima implementados. |
+| RF04a | Simular notas em avaliações futuras ou ainda sem nota, calcular a média projetada e a nota média necessária nas avaliações restantes. | Disponível nos detalhes da disciplina. Cenários mantidos em memória durante a simulação. |
 | RF05 | Calendário mensal navegável; dias com eventos; compromissos do dia; distinguir atividades e avaliações; detalhes e filtro por disciplina; eventos derivados sem registros duplicados. | Destino de navegação pronto; funcionalidade na Fase 3. |
 | RF06 | Dashboard do período ativo com saudação, nome do período, totais de disciplinas e atividades pendentes/atrasadas/concluídas; próximas atividades e avaliações em ordem cronológica; adição rápida; indicadores persistidos e atualizados após mutações; estados vazios. | Saudação, período ativo, estados vazios e adição rápida prontos; indicadores e próximos compromissos na Fase 3. |
-| RF07 | Notificações locais de atividades e avaliações; ativar/desativar, antecedências 1h/1d/3d; pedir permissões e informar negação; nunca agendar no passado; atualizar ao editar, cancelar ao excluir/concluir; evitar duplicação. | Preferências no modelo. Integração do plugin, agendamento e permissões previstos para a Fase 4. |
-| RF08 | Persistir nome de exibição, tema claro/escuro/automático, notificações e antecedência; informações sobre o app. | Nome, temas e sobre funcionais; controles de notificações na Fase 4. |
+| RF07 | Notificações locais de atividades e avaliações; ativar/desativar, antecedências 1h/1d/3d; pedir permissões e informar negação; nunca agendar no passado; atualizar ao editar, cancelar ao excluir/concluir; evitar duplicação. | Controles de 1h/1d/3d, solicitação de permissão e reagendamento implementados no Android. Tocar no lembrete abre o dia do compromisso na Agenda. |
+| RF08 | Persistir nome de exibição, tema claro/escuro/automático, notificações e antecedência; informações sobre o app. | Nome, temas, sobre e preferências de lembretes funcionais. |
 | RF09 | SQLite offline com CRUD de períodos, disciplinas, atividades, avaliações/notas e preferências; relações, integridade referencial, índices e cascata confirmada na interface. Datas consistentes e exibição local. | Banco e repositórios testados, com confirmações visuais de exclusões implementadas. |
 | RF10 | Busca de disciplinas por nome, atividades por título; filtros por disciplina, prioridade, situação e atraso; limpar filtros. | Fase 3. |
 
@@ -91,5 +92,5 @@ considera a aprovação dos testes da fundação como aprovação da aplicação
 1. Fundação: concluída.
 2. Essenciais: concluída, com CRUD na interface, notas, médias e testes relacionados.
 3. Integração: dashboard, calendário, pesquisa e filtros.
-4. Recursos móveis: notificações, permissões, antecedência e revisão de aparência.
+4. Recursos móveis: notificações, permissões e antecedência implementadas no Android, com revisão de aparência pendente.
 5. Qualidade: testes finais, navegação, dispositivo Android, documentação e APK.

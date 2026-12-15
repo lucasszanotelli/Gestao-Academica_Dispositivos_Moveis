@@ -11,6 +11,7 @@ import '../../atividades/presentation/atividade_form.dart';
 import '../../avaliacoes/presentation/avaliacao_card.dart';
 import '../../avaliacoes/presentation/avaliacao_form.dart';
 import '../../avaliacoes/presentation/resultado_card.dart';
+import '../../avaliacoes/presentation/simulador_notas_dialog.dart';
 import 'disciplina_form.dart';
 
 class DisciplinaDetailPage extends ConsumerWidget {
@@ -86,6 +87,20 @@ class DisciplinaDetailPage extends ConsumerWidget {
                         avaliacoes: avaliacoes,
                         mediaMinima: d.mediaMinima,
                       ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (context) => SimuladorNotasDialog(
+                              avaliacoes: avaliacoes,
+                              mediaMinima: d.mediaMinima,
+                            ),
+                          ),
+                          icon: const Icon(Icons.calculate_outlined),
+                          label: const Text('Simular notas'),
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       Text(
                         'Avaliações e notas',
@@ -118,6 +133,7 @@ class DisciplinaDetailPage extends ConsumerWidget {
                         AvaliacaoCard(
                           key: ValueKey(a.id),
                           avaliacao: a,
+                          mostrarMenu: false,
                           disciplinas: disciplinas,
                         ),
                     ],
@@ -149,6 +165,7 @@ class DisciplinaDetailPage extends ConsumerWidget {
                         AtividadeCard(
                           key: ValueKey(a.id),
                           atividade: a,
+                          concluirComCheckbox: true,
                           disciplinas: disciplinas,
                         ),
                     ],

@@ -7,6 +7,7 @@ import '../../../core/widgets/async_content.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../auth/presentation/conta_google_card.dart';
 import '../../configuracoes/domain/configuracao.dart';
+import 'cr_geral_card.dart';
 
 class PerfilPage extends ConsumerWidget {
   const PerfilPage({super.key});
@@ -31,42 +32,7 @@ class PerfilPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('CR geral', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 12),
-                AsyncContent(
-                  value: ref.watch(crGeralProvider),
-                  onRetry: () => ref.invalidate(crGeralProvider),
-                  builder: (cr) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        cr.media == null
-                            ? 'Ainda sem CR'
-                            : '${NumberFormat('0.00', 'pt_BR').format(cr.media)} / 10',
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      Text('${cr.disciplinas} disciplina(s) no cálculo'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Média das disciplinas ponderada pela carga horária, em todos os períodos. Inclui aprovações e reprovações com todas as notas preenchidas. Disciplinas sem carga horária não entram no cálculo.',
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Estimativa com base nas avaliações cadastradas. O CR oficial pode seguir regras diferentes na sua instituição.',
-                ),
-              ],
-            ),
-          ),
-        ),
+        const CrGeralCard(mostrarDetalhes: true),
       ],
     );
   }
